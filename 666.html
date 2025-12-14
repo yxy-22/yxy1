@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Canvas 下雨效果</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1a1a2e, #16213e);
+    }
+    canvas {
+      display: block;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="rainCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('rainCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let width, height;
+  function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // 雨滴类
+  class Drop {
+    constructor() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * -height;
+      this.length = Math.random() * 10 + 5;   // 雨滴长度
+      this.speed = Math.random() * 5 + 5;    // 下落速度
+      this.opacity = Math.random() * 0.5 + 0.5; // 透明度
+      this.angle = Math.random() * 10 - 5;   // 轻微倾斜
+    }
+
+    update() {
+      this.y += this.speed;
+      this.x += this.angle * 0.2; // 小角度偏移
+      if (this.y > height) {
+        this.reset();
+      }
+    }
+
+    draw() {
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x + this.angle, this.y + this.length);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    reset() {
+      this.y = Math.random() * -200;
+      this.x = Math.random() * width;
+      this.length = Math.random() * 10 + 5;
+      this.speed = Math.random() * 5 + 5;
+      this.opacity = Math.random() * 0.5 + 0.5;
+      this.angle = Math.random() * 10 - 5;
+    }
+  }
+
+  const drops = [];
+  const dropCount = 200; // 雨滴数量
+
+  function init() {
+    for (let i = 0; i < dropCount; i++) {
+      drops.push(new Drop());
+    }
+    animate();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    for (let drop of drops) {
+      drop.update();
+      drop.draw();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  init();
+</script>
+
+</body>
+</html>
